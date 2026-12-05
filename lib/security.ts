@@ -1,7 +1,8 @@
+import type { User } from "@supabase/supabase-js";
 import {NextResponse} from "next/server";
 import {serverSupabase,adminSupabase} from "@/lib/supabase";
 export async function currentUser(){const sb=await serverSupabase();const {data:{user}}=await sb.auth.getUser();return {sb,user};}
-export async function requireAdmin(){const {user}=await currentUser();if(!user)return {user:null,ok:false};const allow=(process.env.ADMIN_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);const ok=user.app_metadata?.role==="admin"||(!!user.email&&allow.includes(user.email.toLowerCase()));return {user,ok};}
+export async function requireAdmin(): Promise<{ user: User | null; ok: boolean }>{const {user}=await currentUser();if(!user)return {user:null,ok:false};const allow=(process.env.ADMIN_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);const ok=user.app_metadata?.role==="admin"||(!!user.email&&allow.includes(user.email.toLowerCase()));return {user,ok};}
 export async function rateLimit(key:string,limit=6,windowSeconds=3600){const sb=adminSupabase();const {data,error}=await sb.rpc("consume_rate_limit",{p_key:key,p_limit:limit,p_window_seconds:windowSeconds});if(error)return false;return data===true;}
 export async function verifyTurnstile(token:string,ip?:string){const secret=process.env.TURNSTILE_SECRET_KEY;if(!secret)return process.env.NODE_ENV!=="production";if(!token)return false;const body=new URLSearchParams({secret,response:token});if(ip)body.set("remoteip",ip);const r=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body,cache:"no-store"});const d=await r.json();return d.success===true;}
 export function jsonError(error:string,status=400){return NextResponse.json({error},{status});}
