@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server";import {verifyTurnstile} from "@/lib/security";export async function POST(req:Request){const {token}=await req.json();const ok=await verifyTurnstile(String(token||""));return NextResponse.json({success:ok},{status:ok?200:403})}

@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {currentUser} from "@/lib/security";import {adminSupabase} from "@/lib/supabase";
+export async function POST(){const {user}=await currentUser();if(!user)return NextResponse.json({error:"Sign in required"},{status:401});const sb=adminSupabase();const {error}=await sb.auth.admin.deleteUser(user.id);if(error)return NextResponse.json({error:"Deletion failed; contact support."},{status:500});return NextResponse.json({success:true})}

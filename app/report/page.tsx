@@ -1,0 +1,1 @@
+import Nav from "@/components/Nav";import ReportForm from "./report-form";export default function Report(){return <main className="wrap"><Nav/><h1 style={{fontSize:38}}>Submit a safety concern</h1><p className="muted">Be factual. Do not submit private information you do not have permission to share. This form submits to TokSentinel, not TikTok.</p><ReportForm/></main>}
